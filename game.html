@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>便便冲刺</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#3b2a1e;font-family:-apple-system,"PingFang SC",sans-serif;color:#fff;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;pointer-events:none;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+#timer{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;text-align:center;font-size:13px;opacity:.85;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(30,20,12,.85);text-align:center;padding:24px}
+.ov.hide{display:none}
+.ov h1{font-size:34px;margin:6px 0}
+.ov p{margin:6px 0;line-height:1.7;opacity:.92}
+.big{font-size:76px}
+.btn{margin-top:18px;padding:14px 40px;font-size:20px;font-weight:700;border:0;border-radius:999px;background:#ffb020;color:#3b2a1e}
+.tip{font-size:14px;opacity:.7!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="sc">得分 0</span><span id="sh"></span><span id="bs">🏆 0</span></div>
+<div id="timer">🚽 已蹲 0:00</div>
+
+<div class="ov" id="start">
+  <div class="big">💩</div>
+  <h1>便便冲刺</h1>
+  <p>你是一坨勇敢的便便<br>冲过下水道，奔向大海！</p>
+  <p class="tip">点屏幕 左边 / 右边 换道<br>🌽 +10分　🧻 护盾　🪠🦠 别碰！</p>
+  <button class="btn" id="go">开始冲！</button>
+</div>
+
+<div class="ov hide" id="over">
+  <div class="big" id="ovEmoji">🪠</div>
+  <h1>堵住了！</h1>
+  <p id="ovMsg"></p>
+  <p id="ovScore"></p>
+  <p id="ovBest"></p>
+  <button class="btn" id="again">🚽 冲水重来</button>
+</div>
+
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W,H;
+function resize(){const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',resize);resize();
+
+const BEST_KEY='lsdw_game_best';
+let best=+localStorage.getItem(BEST_KEY)||0;
+$('bs').textContent='🏆 '+best;
+
+let state='menu',lane=1,px=0,objs=[],speed=0,dist=0,corn=0,shield=false,toSpawn=0,stripe=0,floats=[],flash=0,t=0;
+const gap=()=>Math.min(W*0.27,130);
+const laneX=i=>W/2+(i-1)*gap();
+const size=()=>Math.min(W*0.15,66);
+const score=()=>Math.floor(dist)+corn*10;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function start(){
+  state='play';lane=1;px=laneX(1);objs=[];dist=0;corn=0;shield=false;floats=[];toSpawn=H*0.3;
+  $('start').classList.add('hide');$('over').classList.add('hide');
+}
+
+function spawnRow(){
+  const s=size(),lanes=[0,1,2].sort(()=>Math.random()-.5);
+  let n=Math.random()<Math.min(0.15+dist/2500,0.55)?2:1;
+  if(Math.random()<0.15)n=0;
+  for(let i=0;i<n;i++)objs.push({l:lanes[i],y:-s,k:Math.random()<.5?'🪠':'🦠'});
+  const r=Math.random();
+  if(r<0.08&&!shield)objs.push({l:lanes[n],y:-s,k:'🧻'});
+  else if(r<0.6)objs.push({l:lanes[n],y:-s,k:'🌽'});
+}
+
+function addFloat(x,y,txt){floats.push({x,y,txt,a:1});}
+
+function update(dt){
+  t+=dt;
+  stripe=(stripe+(state==='play'?speed:H*0.15)*dt)%80;
+  floats.forEach(f=>{f.y-=60*dt;f.a-=dt*1.3;});
+  floats=floats.filter(f=>f.a>0);
+  flash=Math.max(0,flash-dt);
+  if(state==='menu')px=laneX(1);
+  if(state!=='play')return;
+
+  speed=H*Math.min(0.5+dist/300,1.5);
+  dist+=dt*speed/H*8;
+  toSpawn-=speed*dt;
+  if(toSpawn<=0){spawnRow();toSpawn=size()*(3.4-Math.min(dist/400,1.2));}
+  px+=(laneX(lane)-px)*Math.min(1,dt*18);
+
+  const py=H*0.78,s=size();
+  for(const o of objs){
+    o.y+=speed*dt;
+    if(Math.abs(o.y-py)<s*0.6&&Math.abs(laneX(o.l)-px)<s*0.6){
+      o.hit=true;
+      if(o.k==='🌽'){corn++;addFloat(laneX(o.l),o.y,'+10');}
+      else if(o.k==='🧻'){shield=true;addFloat(laneX(o.l),o.y,'护盾！');}
+      else if(shield){shield=false;flash=0.25;addFloat(px,py-s,'擦干净了！');}
+      else{gameOver(o.k);return;}
+    }
+  }
+  objs=objs.filter(o=>!o.hit&&o.y<H+s);
+  $('sc').textContent='得分 '+score();
+  $('sh').textContent=shield?'🧻':'';
+}
+
+const deaths={
+  '🪠':['被马桶塞子“啵”地吸走了','塞子：此路不通！','你被一根塞子拦截了'],
+  '🦠':['被细菌包围了，肚子好痛','细菌：抓到一坨！','你被感染了，需要益生菌']
+};
+
+function gameOver(k){
+  state='over';
+  const sc=score();let nb=false;
+  if(sc>best){best=sc;localStorage.setItem(BEST_KEY,best);nb=true;}
+  $('bs').textContent='🏆 '+best;
+  $('ovEmoji').textContent=k;
+  $('ovMsg').textContent=pick(deaths[k]);
+  $('ovScore').textContent=`得分 ${sc}　🌽×${corn}　冲了 ${Math.floor(dist)} 米`;
+  $('ovBest').textContent=nb?'🎉 新纪录！你就是拉屎大王！':'最高纪录 '+best;
+  setTimeout(()=>$('over').classList.remove('hide'),450);
+}
+
+function emo(e,x,y,sz,rot){
+  ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);
+  ctx.font=sz+'px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,0,0);ctx.restore();
+}
+
+function draw(){
+  const s=size(),g0=gap(),pw=g0*3.3,pl=W/2-pw/2,py=H*0.78;
+  ctx.fillStyle='#3b2a1e';ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(pl,0,pl+pw,0);
+  g.addColorStop(0,'#4e3422');g.addColorStop(.5,'#8a6240');g.addColorStop(1,'#4e3422');
+  ctx.fillStyle=g;ctx.fillRect(pl,0,pw,H);
+  ctx.fillStyle='rgba(0,0,0,.18)';
+  for(let y=-80+stripe;y<H;y+=80)ctx.fillRect(pl,y,pw,10);
+  ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=3;ctx.setLineDash([20,20]);ctx.lineDashOffset=-stripe;
+  for(const x of [W/2-g0/2,W/2+g0/2]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.setLineDash([]);
+
+  for(const o of objs)emo(o.k,laneX(o.l),o.y,s*0.85,o.k==='🦠'?t*2:0);
+
+  if(state!=='over'||Math.floor(t*10)%2){
+    emo('💩',px,py,s,Math.sin(t*10)*0.1);
+    emo('👑',px,py-s*0.62,s*0.5,Math.sin(t*10)*0.1);
+  }
+  if(shield){ctx.strokeStyle='#9ee7ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(px,py-s*0.1,s*0.8,0,Math.PI*2);ctx.stroke();}
+
+  ctx.font='bold 20px -apple-system,sans-serif';ctx.textAlign='center';
+  for(const f of floats){ctx.globalAlpha=Math.max(0,f.a);ctx.fillStyle='#ffe066';ctx.fillText(f.txt,f.x,f.y);}
+  ctx.globalAlpha=1;
+  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*2})`;ctx.fillRect(0,0,W,H);}
+}
+
+function move(d){if(state==='play')lane=Math.max(0,Math.min(2,lane+d));}
+cv.addEventListener('touchstart',e=>{e.preventDefault();move(e.changedTouches[0].clientX<W/2?-1:1);},{passive:false});
+cv.addEventListener('mousedown',e=>move(e.clientX<W/2?-1:1));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('go').onclick=start;$('again').onclick=start;
+
+const t0=Date.now();
+setInterval(()=>{
+  const sec=Math.floor((Date.now()-t0)/1000),m=Math.floor(sec/60);
+  let txt=`🚽 已蹲 ${m}:${String(sec%60).padStart(2,'0')}`;
+  if(m>=10)txt+='　⚠️ 太久啦，快起来！';else if(m>=5)txt+='　小心痔疮哦';
+  $('timer').textContent=txt;
+},1000);
+
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,0.05);last=now;update(dt);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
