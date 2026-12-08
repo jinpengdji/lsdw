@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="拉屎大王">
+<meta name="theme-color" content="#f3f4f9">
+<title>拉屎大王</title>
+<link rel="apple-touch-icon" id="appleIcon" href="">
+<style>
+:root{--bg:#f3f4f9;--card:#fff;--text:#16161a;--sub:#8a8a99;--line:rgba(0,0,0,.06);--input:#f1f2f7;--bar:rgba(255,255,255,.86);--shadow:0 4px 20px rgba(40,40,80,.07);--accent:#8b5cf6}
+[data-theme=dark]{--bg:#0a0a0f;--card:#17171f;--text:#f3f3f7;--sub:#8b8b9c;--line:rgba(255,255,255,.07);--input:#23232d;--bar:rgba(18,18,24,.86);--shadow:0 4px 20px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){[data-theme=auto]{--bg:#0a0a0f;--card:#17171f;--text:#f3f3f7;--sub:#8b8b9c;--line:rgba(255,255,255,.07);--input:#23232d;--bar:rgba(18,18,24,.86);--shadow:0 4px 20px rgba(0,0,0,.5)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom));min-height:100vh}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;color:inherit}
+.page{display:none;padding:calc(env(safe-area-inset-top) + 16px) 16px 24px;max-width:560px;margin:0 auto}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 16px}
+.hd .sub{font-size:13px;color:var(--sub);font-weight:600}
+.hd h1{margin:2px 0 0;font-size:32px;font-weight:800;letter-spacing:-.5px}
+.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 4px 12px rgba(245,158,11,.35)}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-t{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;margin-bottom:12px;gap:8px}
+.card-t small{font-size:12px;color:var(--sub);font-weight:500}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:20px;color:#fff;margin-bottom:14px}
+.hero>*{position:relative;z-index:1}
+.hero .emoji{position:absolute;right:-14px;bottom:-26px;font-size:130px;transform:rotate(-14deg);z-index:0;filter:drop-shadow(0 10px 20px rgba(0,0,0,.2))}
+.hero .emoji.tr{top:-14px;bottom:auto;font-size:92px;right:-8px;opacity:.9}
+.hero.poop{background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 45%,#b45309 100%);box-shadow:0 14px 30px -8px rgba(217,119,6,.55)}
+.hero.sport{background:linear-gradient(135deg,#34d399,#10b981 50%,#0e7490);box-shadow:0 14px 30px -8px rgba(16,185,129,.5)}
+.hero.body{background:linear-gradient(135deg,#60a5fa,#6366f1 60%,#7c3aed);box-shadow:0 14px 30px -8px rgba(99,102,241,.5)}
+.hero.me{background:linear-gradient(135deg,#a78bfa,#8b5cf6 45%,#ec4899);box-shadow:0 14px 30px -8px rgba(139,92,246,.5)}
+.hero-l{font-size:14px;font-weight:600;opacity:.92}
+.hero .big{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-2px}
+.hero .unit{font-size:18px;font-weight:700;margin-left:4px;opacity:.9}
+.hero-s{font-size:13px;opacity:.92;margin-top:2px}
+.hero-btns{display:flex;gap:10px;margin-top:16px;max-width:78%}
+.hbtn{flex:1;border:none;padding:12px 8px;border-radius:14px;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s}
+.hbtn.solid{background:#fff;color:#b45309}
+.hbtn:active,.btn:active,.opt:active,.chip:active,.fab:active,.mini:active{transform:scale(.96)}
+.timer-big{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{background:var(--card);border-radius:20px;padding:14px 6px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s}
+.mini .l{font-size:12px;color:var(--sub);font-weight:600}
+.ring{position:relative}.ring svg{display:block}
+.ring-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:16px;font-weight:800;line-height:1.1}
+.ring-in small{font-size:9px;color:var(--sub);font-weight:600}
+.stat{background:var(--input);border-radius:16px;padding:12px}
+.stat .v{font-size:21px;font-weight:800;letter-spacing:-.5px}
+.stat .v small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+.stat .l{font-size:12px;color:var(--sub);margin-top:2px}
+.hero .stat{background:rgba(255,255,255,.18)}
+.hero .stat .l,.hero .stat .v small{color:rgba(255,255,255,.85)}
+.streak{display:flex;align-items:center;gap:12px;margin:0}
+.streak .se{font-size:30px}.streak .sv{font-size:22px;font-weight:800}.streak .sl{font-size:12px;color:var(--sub)}
+.chart{width:100%;height:auto;display:block;color:var(--text);overflow:visible}
+.chart text{font-size:10px;fill:var(--sub);font-family:inherit}
+.chart .cv{fill:var(--text);font-weight:700}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.ico{width:44px;height:44px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--input)}
+.main{flex:1;min-width:0}
+.t1{font-size:15px;font-weight:650;display:flex;align-items:center;gap:6px}
+.t1 small{font-size:12px;color:var(--sub);font-weight:500}
+.t2{font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{color:var(--sub);font-size:20px}
+.r{text-align:right}.r b{display:block;font-size:16px;font-weight:800}.r small{font-size:11px;color:var(--sub)}
+.group-h{font-size:13px;color:var(--sub);font-weight:700;margin:16px 0 2px}
+.group-h:first-child{margin-top:0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.empty{text-align:center;color:var(--sub);padding:26px 0;font-size:14px}
+.fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:none;color:#fff;font-size:32px;font-weight:300;display:flex;align-items:center;justify-content:center;z-index:20;transition:transform .15s}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+.tab{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--sub);padding:4px 0;font-weight:600}
+.tab i{font-style:normal;font-size:24px;filter:grayscale(1);opacity:.5;transition:.2s}
+.tab.active{color:var(--text)}
+.tab.active i{filter:none;opacity:1;transform:translateY(-2px) scale(1.12)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:560px;margin:0 auto;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:26px 26px 0 0;padding:6px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(127,127,127,.3);margin:4px auto 6px}
+.sheet h2{font-size:22px;margin:8px 0 18px}
+.field{margin-bottom:16px}
+.field>label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin-bottom:8px}
+input,textarea{width:100%;padding:13px 14px;border-radius:14px;border:2px solid transparent;background:var(--input);color:var(--text);font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;min-height:50px}
+input:focus,textarea:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{background:var(--input);border:2px solid transparent;border-radius:16px;padding:10px 2px 8px;font-size:12px;font-weight:600;text-align:center;transition:.15s}
+.opt b{display:block;font-size:26px;margin-bottom:3px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--input);border:2px solid transparent;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;transition:.15s}
+.opt.active,.chip.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.desc{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--input);font-size:13px;line-height:1.55}
+.warn{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(239,68,68,.12);color:#ef4444;font-size:13px;line-height:1.55}
+.btn{display:block;width:100%;border:none;padding:16px;border-radius:16px;font-size:17px;font-weight:700;color:#fff;background:var(--accent);margin-top:10px;transition:transform .15s}
+.btn.ghost{background:var(--input);color:var(--text)}
+.btn.danger{background:rgba(239,68,68,.1);color:#ef4444}
+.btn.sm{padding:13px 8px;font-size:15px;margin:0}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-180%);background:rgba(28,28,32,.94);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;transition:transform .35s cubic-bezier(.2,.9,.25,1);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wk .n{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:6px}
+.wk .today .n{color:#f59e0b}
+.wk .c{width:34px;height:34px;margin:0 auto;border-radius:50%;background:var(--input);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--sub)}
+.wk .c.on{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff}
+.wk .sb{width:8px;height:36px;margin:8px auto 0;border-radius:9px;background:var(--input);position:relative;overflow:hidden}
+.wk .sb i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#34d399,#10b981);border-radius:9px}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--sub);margin-top:12px;justify-content:center}
+.tip{display:flex;gap:12px;align-items:flex-start}
+.tip .ti{font-size:32px;line-height:1}
+.tip b{display:block;font-size:15px;margin-bottom:4px}
+.tip p{margin:0;font-size:13px;color:var(--sub);line-height:1.55}
+.water{display:flex;align-items:center;gap:10px}
+.cups{flex:1;display:flex;flex-wrap:wrap;gap:3px;font-size:18px}
+.cups span{opacity:.18;filter:grayscale(1)}
+.cups span.on{opacity:1;filter:none}
+.circle-btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--input);font-size:22px;font-weight:600;flex:none}
+.circle-btn.pri{background:#38bdf8;color:#fff}
+.seg{display:inline-flex;background:var(--input);border-radius:10px;padding:2px}
+.seg button{border:none;background:none;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hb{display:flex;align-items:center;gap:10px;margin:9px 0}
+.hb .lb{width:86px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.hb .tr{flex:1;height:10px;background:var(--input);border-radius:99px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:99px}
+.hb .nm{min-width:38px;text-align:right;font-size:12px;color:var(--sub);font-weight:600}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-nav button{border:none;background:var(--input);width:34px;height:34px;border-radius:50%;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{text-align:center;font-size:11px;color:var(--sub);font-weight:700;padding-bottom:4px}
+.cal .d{aspect-ratio:1;border-radius:11px;background:var(--input);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;gap:1px}
+.cal .d small{font-size:9px;line-height:1}
+.cal .d.today{box-shadow:inset 0 0 0 2px #f59e0b}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:var(--input);border-radius:18px;padding:14px 6px 12px;text-align:center}
+.badge .be{font-size:34px}
+.badge .bn{font-size:13px;font-weight:800;margin-top:4px}
+.badge .bd{font-size:10.5px;color:var(--sub);margin-top:3px;line-height:1.35}
+.badge.lock .be{filter:grayscale(1);opacity:.3}
+.badge.lock .bn{color:var(--sub)}
+.badge.got{background:linear-gradient(160deg,rgba(251,191,36,.25),rgba(236,72,153,.12))}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:16px 0 8px}
+.prog i{display:block;height:100%;background:#fff;border-radius:99px}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;gap:10px}
+.set-row:last-child{border-bottom:none}
+.set-row input{width:110px;text-align:right;min-height:40px;padding:8px 12px}
+.set-row .u{font-size:13px;color:var(--sub);margin-left:6px;display:inline-block;min-width:26px}
+.bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#60a5fa 0 17.5%,#34d399 17.5% 45%,#fbbf24 45% 65%,#ef4444 65%);margin:18px 0 8px}
+.bmi-bar i{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--text);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bmi-l{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.25)}
+.rain{position:fixed;top:-60px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(calc(100vh + 120px)) rotate(540deg)}}
+.help{font-size:13px;color:var(--sub);line-height:1.75}
+.help b{color:var(--text)}
+</style>
+</head>
+<body>
+<section class="page active" id="page-home"></section>
+<section class="page" id="page-poop"></section>
+<section class="page" id="page-sport"></section>
+<section class="page" id="page-body"></section>
+<section class="page" id="page-me"></section>
+
+<nav class="tabbar">
+  <button class="tab active" data-t="home" onclick="go('home')"><i>🏠</i>首页</button>
+  <button class="tab" data-t="poop" onclick="go('poop')"><i>💩</i>拉屎</button>
+  <button class="tab" data-t="sport" onclick="go('sport')"><i>🏃</i>运动</button>
+  <button class="tab" data-t="body" onclick="go('body')"><i>⚖️</i>身体</button>
+  <button class="tab" data-t="me" onclick="go('me')"><i>👑</i>我的</button>
+</nav>
+<div class="mask" id="mask" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden onchange="importFile(this)">
+
+<script>
+/* ============ 数据与工具 ============ */
+const KEY='lsdw_v1',DAY=864e5,WEEK='日一二三四五六';
+function defaults(){return{poops:[],sports:[],body:[],water:{},ach:[],timer:null,
+  settings:{name:'大王',height:170,weight:65,sportGoal:30,kcalGoal:300,waterGoal:8,theme:'auto'}};}
+function load(){const d0=defaults();try{const d=JSON.parse(localStorage.getItem(KEY));
+  if(d&&typeof d==='object')return Object.assign(d0,d,{settings:Object.assign(d0.settings,d.settings||{})});}catch(e){}return d0;}
+let D=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){alert('保存失败：存储空间不足');}}
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const r1=v=>Math.round(v*10)/10;
+const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const todayKey=()=>dayKey(Date.now());
+const startOfDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const fmtDate=t=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日';};
+const fmtDur=s=>s>=60?Math.floor(s/60)+'分'+(s%60?s%60+'秒':''):s+'秒';
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/60))+':'+pad(s%60);};
+const toInput=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const fromInput=v=>{const m=/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():Date.now();};
+const byDay=(list,f)=>{const m={};list.forEach(x=>{const k=dayKey(x.t);m[k]=(m[k]||0)+(f?f(x):1);});return m;};
+function dayLabel(t){const k=dayKey(t);if(k===todayKey())return '今天';const y=new Date();y.setDate(y.getDate()-1);
+  if(k===dayKey(y))return '昨天';const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 周${WEEK[d.getDay()]}`;}
+function whenStr(t){const l=dayLabel(t);return (l==='今天'||l==='昨天'?l:fmtDate(t))+' '+fmtTime(t);}
+function streak(list){const set=new Set(list.map(x=>dayKey(x.t)));const d=new Date();
+  if(!set.has(dayKey(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dayKey(d))){n++;d.setDate(d.getDate()-1);}return n;}
+function maxStreak(list){const days=[...new Set(list.map(x=>startOfDay(x.t)))].sort((a,b)=>a-b);let best=0,cur=0,prev=null;
+  for(const d of days){cur=(prev!==null&&Math.round((d-prev)/DAY)===1)?cur+1:1;best=Math.max(best,cur);prev=d;}return best;}
+const curWeight=()=>{const b=D.body.find(x=>x.w>0);return b?b.w:D.settings.weight;};
+
+/* ============ 常量 ============ */
+const BRISTOL=[null,
+  {e:'🪨',n:'硬球状',d:'严重便秘。多喝水，多吃蔬菜、水果和粗粮。',c:'#92400e'},
+  {e:'🥜',n:'结块香肠',d:'轻度便秘。注意补充水分和膳食纤维。',c:'#b45309'},
+  {e:'🌭',n:'裂纹香肠',d:'正常范围，很不错！',c:'#d97706'},
+  {e:'🍌',n:'光滑香蕉',d:'完美便便！这就是大王风范 👑',c:'#16a34a'},
+  {e:'☁️',n:'软团状',d:'略缺膳食纤维，可以多吃点粗粮。',c:'#ca8a04'},
+  {e:'🥣',n:'糊状',d:'轻度腹泻。少吃生冷辛辣，注意饮食卫生。',c:'#ea580c'},
+  {e:'💧',n:'水样',d:'腹泻！注意补水和电解质，持续不缓解请及时就医。',c:'#dc2626'}];
+const COLORS=[{n:'棕色',c:'#8B5A2B',ok:1},{n:'深棕',c:'#5C3A1E',ok:1},{n:'黄色',c:'#D4A017',ok:1},{n:'绿色',c:'#5B8C3A',ok:1},
+  {n:'黑色',c:'#222222',ok:0},{n:'红色',c:'#B91C1C',ok:0},{n:'灰白',c:'#D6D3D1',ok:0}];
+const FEELS=['😌 畅快','🙂 一般','😣 费劲','😫 痛苦'];
+const SPORTS=[{n:'跑步',e:'🏃',met:9.8,dist:1},{n:'走路',e:'🚶',met:3.5,dist:1},{n:'骑行',e:'🚴',met:7.5,dist:1},{n:'游泳',e:'🏊',met:8,dist:1},
+  {n:'力量训练',e:'🏋️',met:5,str:1},{n:'跳绳',e:'🪢',met:11},{n:'HIIT',e:'🔥',met:8},{n:'瑜伽',e:'🧘',met:2.5},
+  {n:'篮球',e:'🏀',met:6.5},{n:'羽毛球',e:'🏸',met:5.5},{n:'足球',e:'⚽',met:7},{n:'爬山',e:'⛰️',met:6.5,dist:1},
+  {n:'舞蹈',e:'💃',met:5},{n:'其他',e:'✨',met:4}];
+const sportOf=n=>SPORTS.find(s=>s.n===n)||SPORTS[SPORTS.length-1];
+const LEVELS=[[0,'蹲坑学徒','🐣'],[100,'马桶新秀','🚽'],[300,'通畅达人','✨'],[800,'肠道骑士','🛡️'],[1500,'拉屎将军','⚔️'],[3000,'拉屎大王','👑'],[6000,'宇宙屎神','🌌']];
+function points(){return D.poops.length*10+D.poops.filter(p=>p.b===3||p.b===4).length*5+Math.round(sum(D.sports,'min'))
+  +D.body.length*5+Object.values(D.water).filter(v=>v>=D.settings.waterGoal).length*10;}
+function level(){const p=points();let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k;});const nx=LEVELS[i+1];
+  return{p,i,name:LEVELS[i][1],e:LEVELS[i][2],next:nx?nx[0]:null,prog:nx?(p-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1};}
+const ACH=[
+  {e:'💩',n:'第一坨',d:'记录第一次拉屎',f:()=>D.poops.length>=1},
+  {e:'🔟',n:'十全十美',d:'累计拉屎 10 次',f:()=>D.poops.length>=10},
+  {e:'💯',n:'百坨斩',d:'累计拉屎 100 次',f:()=>D.poops.length>=100},
+  {e:'📅',n:'规律大师',d:'连续 7 天每天都拉',f:()=>maxStreak(D.poops)>=7},
+  {e:'🍌',n:'完美香蕉',d:'拉出 10 次 4 型便便',f:()=>D.poops.filter(p=>p.b===4).length>=10},
+  {e:'⚡',n:'闪电侠',d:'3 分钟内速战速决',f:()=>D.poops.some(p=>p.dur>0&&p.dur<=180)},
+  {e:'🌅',n:'晨间仪式',d:'早上 8 点前拉 5 次',f:()=>D.poops.filter(p=>new Date(p.t).getHours()<8).length>=5},
+  {e:'🦉',n:'深夜战士',d:'凌晨 0-4 点拉过一次',f:()=>D.poops.some(p=>new Date(p.t).getHours()<4)},
+  {e:'🏃',n:'运动首秀',d:'记录第一次运动',f:()=>D.sports.length>=1},
+  {e:'💪',n:'铁人',d:'连续运动 7 天',f:()=>maxStreak(D.sports)>=7},
+  {e:'🔥',n:'燃烧吧',d:'累计消耗 5000 千卡',f:()=>sum(D.sports,'kcal')>=5000},
+  {e:'🏅',n:'百公里',d:'累计距离 100 公里',f:()=>sum(D.sports,'dist')>=100},
+  {e:'💧',n:'水润大王',d:'某天喝水达标',f:()=>Object.values(D.water).some(v=>v>=D.settings.waterGoal)},
+  {e:'⚖️',n:'自律之星',d:'记录身体数据 10 次',f:()=>D.body.length>=10},
+  {e:'👑',n:'登基',d:'达到「拉屎大王」等级',f:()=>level().i>=5}];
+
+/* ============ 图表 ============ */
+function barChart(items,color,color2){const W=320,H=140,pt=18,pb=22,ch=H-pt-pb;const max=Math.max(1,...items.map(i=>i.v));
+  const n=items.length,bw=W/n,gid='g'+Math.random().toString(36).slice(2,8);
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="chart"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color2||color}"/></linearGradient></defs>`;
+  items.forEach((it,i)=>{const w=bw*.6,x=i*bw+bw*.2,bh=ch*it.v/max,y=H-pb-bh,rx=Math.min(w/2,6);
+    s+=`<rect x="${x}" y="${pt}" width="${w}" height="${ch}" rx="${rx}" fill="currentColor" opacity=".05"/>`;
+    if(it.v>0)s+=`<rect x="${x}" y="${Math.min(y,H-pb-3)}" width="${w}" height="${Math.max(bh,3)}" rx="${rx}" fill="url(#${gid})"/>`;
+    if(it.v>0&&n<=10)s+=`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" class="cv">${r1(it.v)}</text>`;
+    if(it.l)s+=`<text x="${x+w/2}" y="${H-5}" text-anchor="middle">${it.l}</text>`;});
+  return s+'</svg>';}
+function lineChart(pts,color,unit){if(pts.length<2)return '<div class="empty">至少记录 2 次才能画出趋势图 📈</div>';
+  const W=320,H=150,pl=12,pr=12,pt=22,pb=22;const vs=pts.map(p=>p.v);let mn=Math.min(...vs),mx=Math.max(...vs);
+  if(mx-mn<1){mx+=.5;mn-=.5;}const pd=(mx-mn)*.2;mn-=pd;mx+=pd;
+  const X=i=>pl+(W-pl-pr)*i/(pts.length-1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn)),li=pts.length-1;
+  const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join('');const gid='l'+Math.random().toString(36).slice(2,8);
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="chart"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`;
+  [.25,.5,.75].forEach(f=>{const y=pt+(H-pt-pb)*f;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".07"/>`;});
+  s+=`<path d="${d}L${X(li).toFixed(1)},${H-pb}L${X(0).toFixed(1)},${H-pb}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>s+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===li?4.5:2.5}" style="fill:${i===li?color:'var(--card)'}" stroke="${color}" stroke-width="2"/>`);
+  const iMax=vs.indexOf(Math.max(...vs)),iMin=vs.indexOf(Math.min(...vs));
+  const lab=(i,dy)=>{const x=X(i),a=x<30?'start':x>W-30?'end':'middle';return `<text x="${x}" y="${Y(vs[i])+dy}" text-anchor="${a}" class="cv">${vs[i]}${unit}</text>`;};
+  s+=lab(iMax,-9);if(iMin!==iMax)s+=lab(iMin,16);
+  s+=`<text x="${pl}" y="${H-4}">${pts[0].l}</text><text x="${W-pr}" y="${H-4}" text-anchor="end">${pts[li].l}</text>`;
+  return s+'</svg>';}
+function ring(p,color,inner,size=72,sw=8){const r=(size-sw)/2,c=2*Math.PI*r,pp=Math.max(0,Math.min(p||0,1)),h=size/2;
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="${sw}"/>${pp>0?`<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c*(1-pp)).toFixed(2)}" transform="rotate(-90 ${h} ${h})"/>`:''}</svg><div class="ring-in">${inner}</div></div>`;}
+function hbars(rows){if(!rows.length)return '<div class="empty">暂无数据</div>';const max=Math.max(1,...rows.map(r=>r.v));
+  return rows.map(r=>`<div class="hb"><div class="lb">${r.l}</div><div class="tr"><i style="width:${r.v/max*100}%;background:${r.c}"></i></div><div class="nm">${r.t??r.v}</div></div>`).join('');}
+
+/* ============ 列表项 ============ */
+function poopItem(p,full){const b=BRISTOL[p.b]||BRISTOL[4],c=COLORS[p.c]||COLORS[0];const ex=[full?whenStr(p.t):fmtTime(p.t)];
+  if(p.dur)ex.push('⏱'+fmtDur(p.dur));if(FEELS[p.f])ex.push(FEELS[p.f]);if(p.note)ex.push(esc(p.note));
+  return `<div class="item" onclick="openPoop('${p.id}')"><div class="ico" style="background:${b.c}22">${b.e}</div><div class="main"><div class="t1">${b.n}<span class="dot" style="background:${c.c}"></span><small>${c.n}</small></div><div class="t2">${ex.join(' · ')}</div></div><div class="arrow">›</div></div>`;}
+function sportItem(s,full){const t=sportOf(s.type);const ex=[full?whenStr(s.t):fmtTime(s.t),r1(s.min)+'分钟'];
+  if(s.dist)ex.push(s.dist+'km');
+  if(s.dist>0&&(s.type==='跑步'||s.type==='走路')){const sec=Math.round(s.min*60/s.dist);ex.push(`配速${Math.floor(sec/60)}'${pad(sec%60)}"`);}
+  if(s.sets)ex.push(`${s.sets}组×${s.reps||'?'}次${s.kg?' '+s.kg+'kg':''}`);if(s.note)ex.push(esc(s.note));
+  return `<div class="item" onclick="openSport('${s.id}')"><div class="ico" style="background:#10b98122">${t.e}</div><div class="main"><div class="t1">${esc(s.type)}</div><div class="t2">${ex.join(' · ')}</div></div><div class="r"><b>${Math.round(s.kcal||0)}</b><small>千卡</small></div></div>`;}
+function bodyItem(b,full){const ex=[full?whenStr(b.t):fmtTime(b.t)];if(b.f)ex.push('体脂 '+b.f+'%');if(b.wa)ex.push('腰围 '+b.wa+'cm');
+  return `<div class="item" onclick="openBody('${b.id}')"><div class="ico" style="background:#6366f122">⚖️</div><div class="main"><div class="t1">${b.w?b.w+' kg':'身体数据'}</div><div class="t2">${ex.join(' · ')}</div></div><div class="arrow">›</div></div>`;}
+function grouped(list,fn,limit=60){if(!list.length)return '<div class="empty">还没有记录，点右下角 ＋ 开始吧</div>';
+  let h='',last='';list.slice(0,limit).forEach(x=>{const k=dayKey(x.t);if(k!==last){h+=`<div class="group-h">${dayLabel(x.t)}</div>`;last=k;}h+=fn(x,false);});return h;}
+const hd=(sub,title,right='')=>`<div class="hd"><div><div class="sub">${sub}</div><h1>${title}</h1></div>${right}</div>`;
+
+/* ============ 首页 ============ */
+function timerMsg(s){return s<60?'酝酿中…放轻松 🧘':s<180?'正在发力 💪':s<480?'稳住，你能行！':s<900?'是不是在刷手机？📱':'⚠️ 蹲太久容易长痔疮哦！';}
+function healthTip(){const P=D.poops,now=Date.now();
+  if(!P.length)return['👋','欢迎来到拉屎大王','点上方「开始蹲坑」记录你的第一坨，开启登基之路！'];
+  const gap=(now-P[0].t)/DAY;
+  if(gap>=3)return['🚨',`已经 ${Math.floor(gap)} 天没拉了`,'多喝水，吃点香蕉、燕麦、火龙果，饭后散步 20 分钟促进肠道蠕动。'];
+  const rec=P.filter(p=>p.t>now-7*DAY),bad=rec.find(p=>COLORS[p.c]&&!COLORS[p.c].ok);
+  if(bad)return['⚠️','注意便便颜色',`最近出现过${COLORS[bad.c].n}便便。排除食物/药物影响后，若反复出现建议及时就医。`];
+  if(rec.length>=2){const avg=rec.reduce((s,p)=>s+p.b,0)/rec.length;
+    if(avg<2.8)return['🥦','有点便秘倾向','最近便便偏硬，每天喝够 8 杯水，多吃蔬菜粗粮，适当运动。'];
+    if(avg>5.2)return['🫖','肠胃有点脆弱','最近便便偏稀，少吃生冷辛辣，注意补水补电解质。'];}
+  const long=rec.filter(p=>p.dur>900).length;
+  if(long)return['📱','别蹲太久啦',`最近有 ${long} 次超过 15 分钟，久蹲易诱发痔疮，放下手机专心拉！`];
+  const T=[['🍌','肠道状态不错','保持规律作息，每天固定时间如厕，有助于养成好习惯。'],['💧','记得多喝水','充足的水分让便便更顺滑，今天喝够了吗？'],
+    ['🚶','动起来','运动能促进肠道蠕动，是天然的“通便剂”。'],['🪑','如厕小技巧','脚下垫个小凳子模拟蹲姿，会更顺畅哦。']];
+  return T[new Date().getDate()%T.length];}
+function renderHome(){const S=D.settings,tk=todayKey(),now=new Date(),h=now.getHours(),lv=level();
+  const tp=D.poops.filter(p=>dayKey(p.t)===tk),ts=D.sports.filter(s=>dayKey(s.t)===tk);
+  const tmin=Math.round(sum(ts,'min')),tkcal=Math.round(sum(ts,'kcal')),water=D.water[tk]||0;
+  const greet=h<5?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好';
+  let hero;
+  if(D.timer){hero=`<div class="hero poop"><div class="hero-l">🚽 蹲坑进行中…</div><div class="timer-big" id="timerText">${clock(Date.now()-D.timer)}</div><div class="hero-s" id="timerMsg">${timerMsg((Date.now()-D.timer)/1000)}</div><div class="hero-btns"><button class="hbtn solid" onclick="stopTimer()">✅ 完事了</button><button class="hbtn" onclick="cancelTimer()">算了</button></div><div class="emoji">🚽</div></div>`;}
+  else{const last=D.poops[0];
+    hero=`<div class="hero poop"><div class="hero-l">今日战绩</div><div><span class="big">${tp.length}</span><span class="unit">坨</span></div><div class="hero-s">${tp.length?`最近一次 ${fmtTime(tp[0].t)} · ${BRISTOL[tp[0].b].n}`:last?`上次是 ${whenStr(last.t)}`:'今天还没开张哦～'}</div><div class="hero-btns"><button class="hbtn solid" onclick="startTimer()">⏱ 开始蹲坑</button><button class="hbtn" onclick="openPoop()">＋ 记一坨</button></div><div class="emoji">💩</div></div>`;}
+  const rings=`<div class="grid3" style="margin-bottom:14px">
+    <div class="mini" onclick="go('sport')">${ring(tmin/S.sportGoal,'#10b981',`${tmin}<small>分钟</small>`)}<div class="l">今日运动</div></div>
+    <div class="mini" onclick="go('sport')">${ring(tkcal/S.kcalGoal,'#f97316',`${tkcal}<small>千卡</small>`)}<div class="l">运动消耗</div></div>
+    <div class="mini" onclick="go('poop')">${ring(tp.length,'#f59e0b',`${tp.length}<small>坨</small>`)}<div class="l">今日排便</div></div></div>`;
+  let cups='';for(let i=0;i<Math.min(Math.max(S.waterGoal,water),16);i++)cups+=`<span class="${i<water?'on':''}">💧</span>`;
+  const wc=`<div class="card"><div class="card-t">💧 喝水打卡<small>${water} / ${S.waterGoal} 杯 · 每杯约250ml</small></div><div class="water"><div class="cups">${cups}</div><button class="circle-btn" onclick="addWater(-1)">−</button><button class="circle-btn pri" onclick="addWater(1)">＋</button></div></div>`;
+  const st=`<div class="grid2" style="margin-bottom:14px"><div class="card streak"><div class="se">🔥</div><div><div class="sv">${streak(D.poops)} 天</div><div class="sl">连续排便</div></div></div><div class="card streak"><div class="se">💪</div><div><div class="sv">${streak(D.sports)} 天</div><div class="sl">连续运动</div></div></div></div>`;
+  const pm=byDay(D.poops),sm=byDay(D.sports,x=>x.min);let wk='';
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d),pc=pm[k]||0,mm=sm[k]||0;
+    wk+=`<div class="${i===0?'today':''}"><div class="n">${i===0?'今':WEEK[d.getDay()]}</div><div class="c ${pc?'on':''}">${pc||'·'}</div><div class="sb"><i style="height:${Math.min(100,mm/S.sportGoal*100)}%"></i></div></div>`;}
+  const week=`<div class="card"><div class="card-t">📆 近 7 天</div><div class="wk">${wk}</div><div class="legend"><span>🟠 排便次数</span><span>🟢 运动完成度</span></div></div>`;
+  const tip=healthTip();const tipc=`<div class="card tip"><div class="ti">${tip[0]}</div><div><b>${tip[1]}</b><p>${tip[2]}</p></div></div>`;
+  const feed=[...D.poops.slice(0,6).map(x=>[x.t,poopItem(x,1)]),...D.sports.slice(0,6).map(x=>[x.t,sportItem(x,1)]),...D.body.slice(0,6).map(x=>[x.t,bodyItem(x,1)])]
+    .sort((a,b)=>b[0]-a[0]).slice(0,6).map(a=>a[1]).join('');
+  $('#page-home').innerHTML=hd(`${now.getMonth()+1}月${now.getDate()}日 星期${WEEK[now.getDay()]} · ${greet}，${esc(S.name)}`,'拉屎大王',`<div class="avatar" onclick="go('me')">${lv.e}</div>`)
+    +hero+rings+tipc+wc+st+week+`<div class="card"><div class="card-t">🕒 最近动态</div>${feed||'<div class="empty">还没有任何记录</div>'}</div>`;}
+
+/* ============ 拉屎页 ============ */
+let poopRange=7,calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function renderPoop(){const P=D.poops,s0=startOfDay(Date.now());
+  const wk=P.filter(p=>p.t>=s0-6*DAY),m30=P.filter(p=>p.t>=s0-29*DAY),dd=P.filter(p=>p.dur>0);
+  const avgDur=dd.length?sum(dd,'dur')/dd.length:0,ideal=P.length?Math.round(P.filter(p=>p.b===3||p.b===4).length/P.length*100):0;
+  const map=byDay(P),bars=[];
+  for(let i=poopRange-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+    bars.push({v:map[dayKey(d)]||0,l:poopRange===7?(i?'周'+WEEK[d.getDay()]:'今天'):(i%5===0?(d.getMonth()+1)+'/'+d.getDate():'')});}
+  const TB=[['凌晨',0,6],['早晨',6,9],['上午',9,12],['下午',12,18],['晚上',18,22],['深夜',22,24]];
+  const tb=TB.map(([l,a,b])=>({l,v:P.filter(p=>{const h=new Date(p.t).getHours();return h>=a&&h<b;}).length}));
+  const best=P.length?tb.reduce((a,b)=>b.v>a.v?b:a).l:'';
+  const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let cal=[...WEEK].map(w=>`<div class="h">${w}</div>`).join('')+'<div></div>'.repeat(first),mc=0;
+  for(let d=1;d<=days;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,c=map[k]||0;mc+=c;
+    cal+=`<div class="d ${k===todayKey()?'today':''}" style="${c?`background:rgba(245,158,11,${Math.min(.25+c*.2,.85)})`:''}"><span>${d}</span>${c?`<small>${c>2?'💩×'+c:'💩'.repeat(c)}</small>`:''}</div>`;}
+  $('#page-poop').innerHTML=hd('肠道健康管理','拉屎记录')
+  +`<div class="hero poop"><div class="hero-l">本周排便</div><div><span class="big">${wk.length}</span><span class="unit">坨</span></div>
+    <div class="grid3" style="margin-top:14px"><div class="stat"><div class="v">${(m30.length/30).toFixed(1)}</div><div class="l">日均(30天)</div></div>
+    <div class="stat"><div class="v">${avgDur?r1(avgDur/60):'—'}<small>${avgDur?'分':''}</small></div><div class="l">平均用时</div></div>
+    <div class="stat"><div class="v">${ideal}<small>%</small></div><div class="l">健康便便</div></div></div><div class="emoji tr">💩</div></div>`
+  +`<div class="card"><div class="card-t">📊 排便趋势<div class="seg"><button class="${poopRange===7?'on':''}" onclick="poopRange=7;renderPoop()">7天</button><button class="${poopRange===30?'on':''}" onclick="poopRange=30;renderPoop()">30天</button></div></div>${barChart(bars,'#fbbf24','#d97706')}</div>`
+  +`<div class="card"><div class="card-t">🔬 形状分布<small>3-4 型最理想</small></div>${hbars(BRISTOL.slice(1).map((b,i)=>({l:`${b.e} ${i+1}型`,v:P.filter(p=>p.b===i+1).length,c:b.c})))}</div>`
+  +`<div class="card"><div class="card-t">⏰ 时间分布${best?`<small>黄金时间：${best}</small>`:''}</div>${barChart(tb,'#fb923c','#ea580c')}</div>`
+  +`<div class="card"><div class="cal-nav"><button onclick="calMove(-1)">‹</button><b>${y}年${m+1}月 · ${mc}坨</b><button onclick="calMove(1)">›</button></div><div class="cal">${cal}</div></div>`
+  +`<div class="card"><div class="card-t">📜 历史记录<small>共 ${P.length} 次</small></div>${grouped(P,poopItem)}</div>`
+  +`<button class="fab" style="background:linear-gradient(135deg,#fbbf24,#d97706);box-shadow:0 10px 24px -6px rgba(217,119,6,.6)" onclick="openPoop()">＋</button>`;}
+function calMove(n){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);renderPoop();}
+
+/* ============ 运动页 ============ */
+function renderSport(){const SP=D.sports,S=D.settings,s0=startOfDay(Date.now()),wk=SP.filter(s=>s.t>=s0-6*DAY),m30=SP.filter(s=>s.t>=s0-29*DAY);
+  const wmin=Math.round(sum(wk,'min')),goal=S.sportGoal*7,map=byDay(SP,x=>x.min),bars=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);bars.push({v:Math.round(map[dayKey(d)]||0),l:i?'周'+WEEK[d.getDay()]:'今天'});}
+  const by={};m30.forEach(s=>by[s.type]=(by[s.type]||0)+s.min);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({l:sportOf(n).e+' '+esc(n),v,t:Math.round(v)+'分',c:'linear-gradient(90deg,#34d399,#10b981)'}));
+  const longest=SP.reduce((a,b)=>b.min>a?b.min:a,0),farthest=SP.reduce((a,b)=>(b.dist||0)>a?b.dist:a,0);
+  $('#page-sport').innerHTML=hd('燃烧你的卡路里','运动记录')
+  +`<div class="hero sport"><div class="hero-l">本周运动 · 目标 ${goal} 分钟</div><div><span class="big">${wmin}</span><span class="unit">分钟</span></div>
+    <div class="hero-s">已完成 ${Math.round(wmin/goal*100)}%${wmin>=goal?' 🎉 本周目标达成！':''}</div>
+    <div class="grid3" style="margin-top:14px"><div class="stat"><div class="v">${Math.round(sum(wk,'kcal'))}</div><div class="l">千卡</div></div>
+    <div class="stat"><div class="v">${wk.length}</div><div class="l">次数</div></div><div class="stat"><div class="v">${r1(sum(wk,'dist'))}</div><div class="l">公里</div></div></div><div class="emoji tr">🏃</div></div>`
+  +`<div class="card"><div class="card-t">📊 近 7 天运动时长<small>分钟</small></div>${barChart(bars,'#34d399','#0e7490')}</div>`
+  +`<div class="card"><div class="card-t">🧩 运动构成<small>近 30 天</small></div>${hbars(rows)}</div>`
+  +`<div class="card"><div class="card-t">🏆 累计成就</div><div class="grid2">
+    <div class="stat"><div class="v">${SP.length}<small>次</small></div><div class="l">总运动次数</div></div>
+    <div class="stat"><div class="v">${r1(sum(SP,'min')/60)}<small>小时</small></div><div class="l">总运动时长</div></div>
+    <div class="stat"><div class="v">${Math.round(sum(SP,'kcal'))}<small>千卡</small></div><div class="l">总消耗</div></div>
+    <div class="stat"><div class="v">${r1(sum(SP,'dist'))}<small>km</small></div><div class="l">总距离</div></div>
+    <div class="stat"><div class="v">${Math.round(longest)}<small>分钟</small></div><div class="l">单次最长</div></div>
+    <div class="stat"><div class="v">${farthest||0}<small>km</small></div><div class="l">单次最远</div></div></div></div>`
+  +`<div class="card"><div class="card-t">📜 运动历史</div>${grouped(SP,sportItem)}</div>`
+  +`<button class="fab" style="background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 10px 24px -6px rgba(16,185,129,.6)" onclick="openSport()">＋</button>`;}
+
+/* ============ 身体页 ============ */
+function renderBody(){const S=D.settings,B=D.body,ws=B.filter(b=>b.w>0),fs=B.filter(b=>b.f>0),wa=B.find(b=>b.wa>0);
+  const w=ws[0]?ws[0].w:0,hm=S.height/100,bmi=w?w/(hm*hm):0;
+  const cat=bmi<18.5?['偏瘦','#60a5fa']:bmi<24?['正常','#10b981']:bmi<28?['超重','#f59e0b']:['肥胖','#ef4444'];
+  const diff=ws.length>=2?r1(ws[0].w-ws[1].w):null,tot=ws.length>=2?r1(ws[0].w-ws[ws.length-1].w):null;
+  const sg=v=>v>0?'+'+v:v;const lbl=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();};
+  $('#page-body').innerHTML=hd('了解你的身体','身体数据')
+  +`<div class="hero body"><div class="hero-l">当前体重</div><div><span class="big">${w||'--'}</span><span class="unit">kg</span></div>
+    <div class="hero-s">${w?`<span class="pill">BMI ${bmi.toFixed(1)} · ${cat[0]}</span>`:'点右下角 ＋ 记录体重'}</div>
+    <div class="grid3" style="margin-top:14px"><div class="stat"><div class="v">${diff===null?'—':sg(diff)}</div><div class="l">较上次 kg</div></div>
+    <div class="stat"><div class="v">${fs[0]?fs[0].f:'—'}<small>${fs[0]?'%':''}</small></div><div class="l">体脂率</div></div>
+    <div class="stat"><div class="v">${wa?wa.wa:'—'}<small>${wa?'cm':''}</small></div><div class="l">腰围</div></div></div><div class="emoji tr">⚖️</div></div>`
+  +(w?`<div class="card"><div class="card-t">🎯 BMI 指数<small>身高 ${S.height}cm</small></div><div style="font-size:28px;font-weight:800;color:${cat[1]}">${bmi.toFixed(1)} <span style="font-size:15px">${cat[0]}</span></div>
+    <div class="bmi-bar"><i style="left:${Math.max(0,Math.min(100,(bmi-15)/20*100))}%"></i></div><div class="bmi-l"><span>15</span><span>18.5</span><span>24</span><span>28</span><span>35</span></div>
+    <div class="desc" style="margin-top:12px">你的健康体重范围：<b>${r1(18.5*hm*hm)} ~ ${r1(23.9*hm*hm)} kg</b>${tot!==null?`<br>自第一次记录以来：<b>${sg(tot)} kg</b>`:''}</div></div>`:'')
+  +`<div class="card"><div class="card-t">📈 体重趋势<small>最近 30 次</small></div>${lineChart(ws.slice(0,30).reverse().map(b=>({v:b.w,l:lbl(b.t)})),'#6366f1','')}</div>`
+  +(fs.length?`<div class="card"><div class="card-t">📉 体脂趋势</div>${lineChart(fs.slice(0,30).reverse().map(b=>({v:b.f,l:lbl(b.t)})),'#ec4899','%')}</div>`:'')
+  +`<div class="card"><div class="card-t">📜 历史记录</div>${grouped(B,bodyItem)}</div>`
+  +`<button class="fab" style="background:linear-gradient(135deg,#60a5fa,#6366f1);box-shadow:0 10px 24px -6px rgba(99,102,241,.6)" onclick="openBody()">＋</button>`;}
+
+/* ============ 我的 ============ */
+function setRow(label,key,unit,type='number'){return `<div class="set-row"><span>${label}</span><div><input type="${type}" ${type==='number'?'inputmode="decimal"':''} value="${esc(D.settings[key])}" onchange="setS('${key}',this.value,${type==='number'})"><span class="u">${unit}</span></div></div>`;}
+function renderMe(){const lv=level(),S=D.settings,got=ACH.filter(a=>a.f()).length;
+  const days=new Set([...D.poops,...D.sports,...D.body].map(x=>dayKey(x.t))).size;
+  $('#page-me').innerHTML=hd('个人中心','我的')
+  +`<div class="hero me" onclick="openLevels()"><div style="display:flex;align-items:center;gap:14px"><div style="font-size:56px;line-height:1">${lv.e}</div><div><div style="font-size:22px;font-weight:800">${esc(S.name)}</div><div class="pill" style="margin-top:6px">Lv.${lv.i+1} ${lv.name}</div></div></div>
+    <div class="prog"><i style="width:${lv.prog*100}%"></i></div><div class="hero-s">${lv.next?`${lv.p} / ${lv.next} 积分 · 距「${LEVELS[lv.i+1][1]}」还差 ${lv.next-lv.p} ›`:`${lv.p} 积分 · 已登峰造极！`}</div></div>`
+  +`<div class="card"><div class="grid2"><div class="stat"><div class="v">${D.poops.length}<small>坨</small></div><div class="l">累计排便</div></div>
+    <div class="stat"><div class="v">${r1(sum(D.sports,'min')/60)}<small>小时</small></div><div class="l">累计运动</div></div>
+    <div class="stat"><div class="v">${Math.round(sum(D.sports,'kcal'))}<small>千卡</small></div><div class="l">累计消耗</div></div>
+    <div class="stat"><div class="v">${days}<small>天</small></div><div class="l">坚持记录</div></div></div></div>`
+  +`<div class="card"><div class="card-t">🏆 成就徽章<small>${got} / ${ACH.length}</small></div><div class="badges">${ACH.map(a=>{const ok=a.f();return `<div class="badge ${ok?'got':'lock'}"><div class="be">${a.e}</div><div class="bn">${a.n}</div><div class="bd">${a.d}</div></div>`;}).join('')}</div></div>`
+  +`<div class="card"><div class="card-t">⚙️ 个人设置</div>${setRow('昵称','name','','text')}${setRow('身高','height','cm')}${setRow('默认体重','weight','kg')}${setRow('每日运动目标','sportGoal','分钟')}${setRow('每日消耗目标','kcalGoal','千卡')}${setRow('每日喝水目标','waterGoal','杯')}
+    <div class="set-row"><span>外观</span><div class="seg">${[['auto','自动'],['light','浅色'],['dark','深色']].map(([k,n])=>`<button class="${S.theme===k?'on':''}" onclick="setTheme('${k}')">${n}</button>`).join('')}</div></div></div>`
+  +`<div class="card"><div class="card-t">💾 数据备份<small>数据只保存在本机</small></div><div class="grid2">
+    <button class="btn ghost sm" onclick="exportData()">📤 导出文件</button><button class="btn ghost sm" onclick="copyData()">📋 复制备份</button>
+    <button class="btn ghost sm" onclick="$('#fileIn').click()">📥 导入文件</button><button class="btn ghost sm" onclick="pasteImport()">📝 粘贴导入</button></div>
+    <button class="btn danger" onclick="clearAll()">清空所有数据</button></div>`
+  +`<div class="card"><div class="card-t">📱 使用说明</div><div class="help">用 iPhone <b>Safari</b> 打开本页 → 点底部 <b>分享按钮</b> → <b>添加到主屏幕</b>，即可像 App 一样全屏使用。<br>建议每周 <b>导出一次备份</b>，防止数据丢失。<br>健康建议仅供参考，身体不适请及时就医。</div></div>`;}
+function openLevels(){const lv=level();
+  openSheet(`<h2>👑 大王晋升之路</h2><div class="desc">积分规则：每拉一坨 <b>+10</b>，健康便便(3/4型)再 <b>+5</b>，运动每分钟 <b>+1</b>，记录身体数据 <b>+5</b>，喝水达标一天 <b>+10</b></div>
+  ${LEVELS.map((l,i)=>`<div class="item"><div class="ico">${l[2]}</div><div class="main"><div class="t1">Lv.${i+1} ${l[1]}${i===lv.i?'<small>← 你在这里</small>':''}</div><div class="t2">${l[0]} 积分</div></div>${i<=lv.i?'✅':'🔒'}</div>`).join('')}
+  <button class="btn ghost" onclick="closeSheet()">知道了</button>`);}
+
+/* ============ 表单 ============ */
+let F={};
+function openSheet(html,accent='#8b5cf6'){const s=$('#sheet');s.style.setProperty('--accent',accent);s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;s.classList.add('show');$('#mask').classList.add('show');}
+function closeSheet(){$('#sheet').classList.remove('show');$('#mask').classList.remove('show');}
+function pick(el,k,v){F[k]=v;[...el.parentElement.children].forEach(x=>x.classList.toggle('active',x===el));
+  if(k==='b')$('#bdesc').innerHTML=bdesc(v);if(k==='c')$('#cwarn').innerHTML=cwarn(v);if(k==='type')sportFormUpdate();}
+const bdesc=b=>`<b>${BRISTOL[b].e} ${b}型 · ${BRISTOL[b].n}</b><br>${BRISTOL[b].d}`;
+const cwarn=c=>COLORS[c].ok?'':`<div class="warn">⚠️ ${COLORS[c].n}便便可能提示消化道问题（吃了动物血、火龙果、铁剂等也会变色）。如果反复出现，请及时就医。</div>`;
+function openPoop(id,durSec){const p=id?D.poops.find(x=>x.id===id):null;
+  F=p?{...p}:{id:null,t:Date.now(),b:4,c:0,f:0,dur:durSec||0,note:''};
+  openSheet(`<h2>${p?'✏️ 编辑记录':'💩 记录一坨'}</h2>
+  <div class="field"><label>形状（布里斯托大便分类法）</label><div class="opts">${BRISTOL.slice(1).map((b,i)=>`<button class="opt ${F.b===i+1?'active':''}" onclick="pick(this,'b',${i+1})"><b>${b.e}</b>${i+1}型</button>`).join('')}</div><div class="desc" id="bdesc">${bdesc(F.b)}</div></div>
+  <div class="field"><label>颜色</label><div class="chips">${COLORS.map((c,i)=>`<button class="chip ${F.c===i?'active':''}" onclick="pick(this,'c',${i})"><span class="dot" style="background:${c.c}"></span>${c.n}</button>`).join('')}</div><div id="cwarn">${cwarn(F.c)}</div></div>
+  <div class="field"><label>感受</label><div class="chips">${FEELS.map((f,i)=>`<button class="chip ${F.f===i?'active':''}" onclick="pick(this,'f',${i})">${f}</button>`).join('')}</div></div>
+  <div class="field"><label>用时（分钟）</label><input type="number" inputmode="decimal" id="f_dur" value="${F.dur?r1(F.dur/60):''}" placeholder="可不填"></div>
+  <div class="field"><label>时间</label><input type="datetime-local" id="f_t" value="${toInput(F.t)}"></div>
+  <div class="field"><label>备注</label><input id="f_note" value="${esc(F.note)}" placeholder="比如：昨晚吃了火锅 🌶️"></div>
+  <button class="btn" onclick="savePoop()">保存</button>${p?`<button class="btn danger" onclick="delRec('poops','${p.id}')">删除这条记录</button>`:''}`,'#f59e0b');}
+function savePoop(){const dur=parseFloat($('#f_dur').value),isNew=!F.id;
+  const rec={id:F.id||uid(),t:fromInput($('#f_t').value),b:F.b,c:F.c,f:F.f,dur:dur>0?Math.round(dur*60):0,note:$('#f_note').value.trim()};
+  upsert('poops',rec);closeSheet();
+  if(isNew){const n=D.poops.filter(p=>dayKey(p.t)===dayKey(rec.t)).length;toast(`💩 记录成功！今日第 ${n} 坨 · +${rec.b===3||rec.b===4?15:10} 积分`);rain('💩');}else toast('已更新');
+  checkAch();render();}
+function openSport(id){const s=id?D.sports.find(x=>x.id===id):null;
+  F=s?{...s,kcalManual:true}:{id:null,type:'跑步',t:Date.now(),kcalManual:false};const v=k=>s&&s[k]?s[k]:'';
+  openSheet(`<h2>${s?'✏️ 编辑运动':'🏃 记录运动'}</h2>
+  <div class="field"><label>运动类型</label><div class="opts">${SPORTS.map(x=>`<button class="opt ${F.type===x.n?'active':''}" onclick="pick(this,'type','${x.n}')"><b>${x.e}</b>${x.n}</button>`).join('')}</div></div>
+  <div class="row2"><div class="field"><label>时长（分钟）</label><input type="number" inputmode="decimal" id="s_min" value="${v('min')}" oninput="autoKcal()" placeholder="必填"></div>
+  <div class="field" id="w_dist"><label>距离（公里）</label><input type="number" inputmode="decimal" id="s_dist" value="${v('dist')}" placeholder="可不填"></div></div>
+  <div class="row3" id="w_str"><div class="field"><label>组数</label><input type="number" inputmode="numeric" id="s_sets" value="${v('sets')}"></div>
+  <div class="field"><label>每组次数</label><input type="number" inputmode="numeric" id="s_reps" value="${v('reps')}"></div>
+  <div class="field"><label>重量 kg</label><input type="number" inputmode="decimal" id="s_kg" value="${v('kg')}"></div></div>
+  <div class="field"><label>消耗（千卡）· 按体重 ${curWeight()}kg 自动估算，可修改</label><input type="number" inputmode="numeric" id="s_kcal" value="${v('kcal')}" oninput="F.kcalManual=true"></div>
+  <div class="field"><label>时间</label><input type="datetime-local" id="s_t" value="${toInput(F.t)}"></div>
+  <div class="field"><label>备注</label><input id="s_note" value="${esc(v('note'))}" placeholder="今天状态如何？"></div>
+  <button class="btn" onclick="saveSport()">保存</button>${s?`<button class="btn danger" onclick="delRec('sports','${s.id}')">删除这条记录</button>`:''}`,'#10b981');
+  sportFormUpdate();}
+function sportFormUpdate(){const t=sportOf(F.type);$('#w_dist').style.display=t.dist?'':'none';$('#w_str').style.display=t.str?'grid':'none';autoKcal();}
+function autoKcal(){if(F.kcalManual)return;const m=parseFloat($('#s_min').value)||0;$('#s_kcal').value=m?Math.round(sportOf(F.type).met*curWeight()*m/60):'';}
+function saveSport(){const min=parseFloat($('#s_min').value);if(!(min>0))return alert('请填写运动时长');
+  const t=sportOf(F.type),kc=parseFloat($('#s_kcal').value),isNew=!F.id;
+  const rec={id:F.id||uid(),t:fromInput($('#s_t').value),type:F.type,min:r1(min),
+    dist:t.dist?(r1(parseFloat($('#s_dist').value))||0):0,sets:t.str?(parseInt($('#s_sets').value)||0):0,
+    reps:t.str?(parseInt($('#s_reps').value)||0):0,kg:t.str?(r1(parseFloat($('#s_kg').value))||0):0,
+    kcal:kc>0?Math.round(kc):Math.round(t.met*curWeight()*min/60),note:$('#s_note').value.trim()};
+  upsert('sports',rec);closeSheet();if(isNew){toast(`${t.e} ${rec.type} ${rec.min}分钟 · 燃烧 ${rec.kcal} 千卡`);rain('🔥');}else toast('已更新');
+  checkAch();render();}
+function openBody(id){const b=id?D.body.find(x=>x.id===id):null,last=D.body.find(x=>x.w>0);F=b?{...b}:{id:null,t:Date.now()};const v=k=>b&&b[k]?b[k]:'';
+  openSheet(`<h2>${b?'✏️ 编辑身体数据':'⚖️ 记录身体数据'}</h2>
+  <div class="field"><label>体重（kg）</label><input type="number" inputmode="decimal" id="b_w" value="${v('w')}" placeholder="${last?'上次 '+last.w:'例如 65.5'}"></div>
+  <div class="row2"><div class="field"><label>体脂率（%）</label><input type="number" inputmode="decimal" id="b_f" value="${v('f')}" placeholder="可不填"></div>
+  <div class="field"><label>腰围（cm）</label><input type="number" inputmode="decimal" id="b_wa" value="${v('wa')}" placeholder="可不填"></div></div>
+  <div class="field"><label>时间</label><input type="datetime-local" id="b_t" value="${toInput(F.t)}"></div>
+  <button class="btn" onclick="saveBody()">保存</button>${b?`<button class="btn danger" onclick="delRec('body','${b.id}')">删除这条记录</button>`:''}`,'#6366f1');}
+function saveBody(){const w=parseFloat($('#b_w').value),f=parseFloat($('#b_f').value),wa=parseFloat($('#b_wa').value),isNew=!F.id;
+  if(!(w>0)&&!(f>0)&&!(wa>0))return alert('至少填写一项数据');
+  upsert('body',{id:F.id||uid(),t:fromInput($('#b_t').value),w:w>0?r1(w):0,f:f>0?r1(f):0,wa:wa>0?r1(wa):0});
+  closeSheet();toast(isNew?'⚖️ 已记录 · +5 积分':'已更新');checkAch();render();}
+function upsert(k,rec){const a=D[k],i=a.findIndex(x=>x.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);a.sort((x,y)=>y.t-x.t);save();}
+function delRec(k,id){if(!confirm('确定删除这条记录？'))return;D[k]=D[k].filter(x=>x.id!==id);save();closeSheet();render();toast('已删除');}
+
+/* ============ 计时 / 喝水 / 设置 ============ */
+function startTimer(){D.timer=Date.now();save();render();toast('🚽 计时开始，祝你一泻千里！');}
+function stopTimer(){const s=Math.round((Date.now()-D.timer)/1000);D.timer=null;save();render();openPoop(null,s);}
+function cancelTimer(){if(confirm('放弃本次蹲坑？')){D.timer=null;save();render();}}
+setInterval(()=>{if(D.timer&&$('#timerText')){const ms=Date.now()-D.timer;$('#timerText').textContent=clock(ms);$('#timerMsg').textContent=timerMsg(ms/1000);}},1000);
+function addWater(n){const k=todayKey(),old=D.water[k]||0;D.water[k]=Math.max(0,old+n);save();
+  if(n>0&&D.water[k]===D.settings.waterGoal)toast('💧 今日喝水达标！肠道很开心');checkAch();render();}
+function setS(k,v,num){D.settings[k]=num?(parseFloat(v)||defaults().settings[k]):(v.trim()||defaults().settings[k]);save();toast('已保存');}
+function setTheme(k){D.settings.theme=k;save();applyTheme();renderMe();}
+function applyTheme(){const t=D.settings.theme;document.documentElement.dataset.theme=t;
+  const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content=dark?'#0a0a0f':'#f3f4f9';}
+
+/* ============ 备份 ============ */
+function exportData(){const txt=JSON.stringify(D),name='拉屎大王备份-'+todayKey()+'.json',blob=new Blob([txt],{type:'application/json'});
+  try{const file=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'拉屎大王备份'}).catch(()=>{});return;}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast('已导出');}
+function copyData(){navigator.clipboard.writeText(JSON.stringify(D)).then(()=>toast('📋 已复制，可粘贴到备忘录保存'),()=>alert('复制失败，请使用导出文件'));}
+function importFile(inp){const f=inp.files[0];inp.value='';if(f)f.text().then(applyImport);}
+function pasteImport(){openSheet(`<h2>📝 粘贴备份</h2><div class="field"><textarea id="imp" rows="8" placeholder="把之前复制的备份内容粘贴到这里"></textarea></div><button class="btn" onclick="applyImport($('#imp').value)">导入</button>`);}
+function applyImport(txt){let d;try{d=JSON.parse(txt);if(!d||!Array.isArray(d.poops))throw 0;}catch(e){return alert('备份内容格式不正确');}
+  if(!confirm('导入会覆盖当前所有数据，确定吗？'))return;localStorage.setItem(KEY,JSON.stringify(d));D=load();
+  ['poops','sports','body'].forEach(k=>D[k].sort((a,b)=>b.t-a.t));closeSheet();applyTheme();render();toast('✅ 导入成功');}
+function clearAll(){if(!confirm('⚠️ 确定清空所有数据？此操作不可恢复！'))return;if(!confirm('真的确定吗？建议先导出备份'))return;
+  D=defaults();save();applyTheme();render();toast('已清空');}
+
+/* ============ 杂项 ============ */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2000);}
+function rain(e){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='rain';s.textContent=e;
+  s.style.left=Math.random()*95+'vw';s.style.fontSize=(20+Math.random()*24)+'px';s.style.animationDuration=(1.3+Math.random()*1.3)+'s';
+  s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3400);}}
+function checkAch(){const got=ACH.filter(a=>a.f()).map(a=>a.n),fresh=got.filter(n=>!(D.ach||[]).includes(n));D.ach=got;save();
+  fresh.forEach((n,i)=>setTimeout(()=>{const a=ACH.find(x=>x.n===n);toast(`🏆 解锁成就：${a.e} ${a.n}`);rain(a.e);},2200+i*2200));}
+let tab='home';
+function go(t){tab=t;closeSheet();document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+t));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));render();window.scrollTo(0,0);}
+function render(){({home:renderHome,poop:renderPoop,sport:renderSport,body:renderBody,me:renderMe})[tab]();}
+function makeIcon(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#fde68a');g.addColorStop(.5,'#f59e0b');g.addColorStop(1,'#b45309');
+  x.fillStyle=g;x.fillRect(0,0,180,180);x.textAlign='center';x.textBaseline='middle';
+  x.font='100px "Apple Color Emoji","Segoe UI Emoji",serif';x.fillText('💩',90,108);x.font='50px "Apple Color Emoji","Segoe UI Emoji",serif';x.fillText('👑',90,38);
+  $('#appleIcon').href=c.toDataURL('image/png');}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
+
+/* ============ 启动 ============ */
+['poops','sports','body'].forEach(k=>D[k].sort((a,b)=>b.t-a.t));
+if(!D.ach||!D.ach.length)D.ach=ACH.filter(a=>a.f()).map(a=>a.n);
+applyTheme();makeIcon();render();
+</script>
+</body>
+</html>
