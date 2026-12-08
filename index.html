@@ -37,6 +37,11 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;color:inheri
 .hero.sport{background:linear-gradient(135deg,#34d399,#10b981 50%,#0e7490);box-shadow:0 14px 30px -8px rgba(16,185,129,.5)}
 .hero.body{background:linear-gradient(135deg,#60a5fa,#6366f1 60%,#7c3aed);box-shadow:0 14px 30px -8px rgba(99,102,241,.5)}
 .hero.me{background:linear-gradient(135deg,#a78bfa,#8b5cf6 45%,#ec4899);box-shadow:0 14px 30px -8px rgba(139,92,246,.5)}
+.hero.game{display:block;text-decoration:none;background:linear-gradient(135deg,#38a8ec,#7cc8f2 55%,#ffd27a);box-shadow:0 14px 30px -8px rgba(56,168,236,.55);transition:transform .15s}
+.hero.game:active{transform:scale(.98)}
+.hero.game .gt{font-size:26px;font-weight:800;margin-top:2px;text-shadow:0 2px 0 rgba(14,116,144,.25)}
+.hero.game .hbtn{display:block;text-align:center;color:#0e7490}
+.hero.game .emoji{font-size:100px;bottom:-20px;right:-6px}
 .hero-l{font-size:14px;font-weight:600;opacity:.92}
 .hero .big{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-2px}
 .hero .unit{font-size:18px;font-weight:700;margin-left:4px;opacity:.9}
@@ -302,6 +307,18 @@ function grouped(list,fn,limit=60){if(!list.length)return '<div class="empty">�
   let h='',last='';list.slice(0,limit).forEach(x=>{const k=dayKey(x.t);if(k!==last){h+=`<div class="group-h">${dayLabel(x.t)}</div>`;last=k;}h+=fn(x,false);});return h;}
 const hd=(sub,title,right='')=>`<div class="hd"><div><div class="sub">${sub}</div><h1>${title}</h1></div>${right}</div>`;
 
+/* ============ 小游戏入口 ============ */
+function gameCard(){
+  let g={};try{g=JSON.parse(localStorage.getItem('lsdw_angrypoop_v1')||'{}')||{};}catch(e){}
+  const s=g.stars||[],star=s.reduce((a,b)=>a+(b||0),0),pass=s.filter(x=>x>0).length;
+  return `<a href="game.html" class="hero game">
+    <div class="hero-l">🎮 休息一下</div>
+    <div class="gt">愤怒的便便</div>
+    <div class="hero-s">${pass?`已通关 ${pass}/6 · ⭐ ${star}/18`:'用弹弓把细菌的马桶城堡砸塌！'}</div>
+    <div class="hero-btns" style="max-width:58%"><span class="hbtn solid">▶ ${pass?'继续游戏':'开始游戏'}</span></div>
+    <div class="emoji">🦠</div></a>`;
+}
+
 /* ============ 首页 ============ */
 function timerMsg(s){return s<60?'酝酿中…放轻松 🧘':s<180?'正在发力 💪':s<480?'稳住，你能行！':s<900?'是不是在刷手机？📱':'⚠️ 蹲太久容易长痔疮哦！';}
 function healthTip(){const P=D.poops,now=Date.now();
@@ -341,7 +358,7 @@ function renderHome(){const S=D.settings,tk=todayKey(),now=new Date(),h=now.getH
   const feed=[...D.poops.slice(0,6).map(x=>[x.t,poopItem(x,1)]),...D.sports.slice(0,6).map(x=>[x.t,sportItem(x,1)]),...D.body.slice(0,6).map(x=>[x.t,bodyItem(x,1)])]
     .sort((a,b)=>b[0]-a[0]).slice(0,6).map(a=>a[1]).join('');
   $('#page-home').innerHTML=hd(`${now.getMonth()+1}月${now.getDate()}日 星期${WEEK[now.getDay()]} · ${greet}，${esc(S.name)}`,'拉屎大王',`<div class="avatar" onclick="go('me')">${lv.e}</div>`)
-    +hero+rings+tipc+wc+st+week+`<div class="card"><div class="card-t">🕒 最近动态</div>${feed||'<div class="empty">还没有任何记录</div>'}</div>`;}
+    +hero+rings+gameCard()+tipc+wc+st+week+`<div class="card"><div class="card-t">🕒 最近动态</div>${feed||'<div class="empty">还没有任何记录</div>'}</div>`;}
 
 /* ============ 拉屎页 ============ */
 let poopRange=7,calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -544,6 +561,7 @@ function makeIcon(){const c=document.createElement('canvas');c.width=c.height=18
   x.font='100px "Apple Color Emoji","Segoe UI Emoji",serif';x.fillText('💩',90,108);x.font='50px "Apple Color Emoji","Segoe UI Emoji",serif';x.fillText('👑',90,38);
   $('#appleIcon').href=c.toDataURL('image/png');}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+addEventListener('pageshow',e=>{if(e.persisted)render();});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
 /* ============ 启动 ============ */
@@ -551,6 +569,5 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 if(!D.ach||!D.ach.length)D.ach=ACH.filter(a=>a.f()).map(a=>a.n);
 applyTheme();makeIcon();render();
 </script>
-  <a href="game.html" style="position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:9999;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:linear-gradient(#ffe07a,#ff9f1c);border:3px solid #fff;box-shadow:0 4px 0 #c96f0a,0 6px 14px rgba(0,0,0,.25);color:#5a3210;font-weight:900;font-size:15px;text-decoration:none;font-family:-apple-system,'PingFang SC',sans-serif">💩 小游戏</a>
 </body>
 </html>
