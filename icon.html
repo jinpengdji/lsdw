@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图标生成</title></head>
+<body style="margin:0;padding:30px 0;background:#222;color:#fff;text-align:center;font-family:sans-serif">
+<p>长按下面的图片 → 存储到照片</p>
+<img id="i" style="width:70vw;border-radius:22%">
+<script>
+const c=document.createElement('canvas');c.width=c.height=512;
+const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,512,512);
+g.addColorStop(0,'#f6c453');g.addColorStop(1,'#e0892b');
+x.fillStyle=g;x.fillRect(0,0,512,512);
+x.textAlign='center';x.textBaseline='middle';
+x.font='300px "Apple Color Emoji",sans-serif';x.fillText('💩',256,300);
+x.font='170px "Apple Color Emoji",sans-serif';x.fillText('👑',256,120);
+document.getElementById('i').src=c.toDataURL('image/png');
+</script></body></html>
